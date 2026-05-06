@@ -1,0 +1,7 @@
+Target Audience: HUJI Students returning from reserve duty/extended absence.
+
+Core Friction: Students have to manually scan syllabi to understand what they missed and what's urgent. It’s overwhelming and leads to "paralysis."
+
+The Goal: A tool where a student enters course numbers (e.g., 55123), and the system generates a prioritized "Catch-up Plan" based on syllabus weight and deadlines.
+
+The Joy: Turning a semester's worth of missed material into a clear, 14-day execution plan.
