@@ -1,7 +1,33 @@
-Target Audience: HUJI Students returning from reserve duty/extended absence.
+Project: SmartCafe HUJI - Cafeteria Management System (MVP)
 
-Core Friction: Students have to manually scan syllabi to understand what they missed and what's urgent. It’s overwhelming and leads to "paralysis."
+Goal: 
+Build a dual-sided web application (Admin & Customer) for university cafeteria orders with persistent storage and business logic for loyalty and promotions.
 
-The Goal: A tool where a student enters course numbers (e.g., 55123), and the system generates a prioritized "Catch-up Plan" based on syllabus weight and deadlines.
+Core Features:
+1. User Roles & Auth:
+   - Session-based authentication using Database Sessions.
+   - Separate views for Admin and Customer (is_admin flag in User model).
 
-The Joy: Turning a semester's worth of missed material into a clear, 14-day execution plan.
+2. Menu & Inventory (Admin):
+   - Admin can add/edit menu items with Name, Price, Ingredients, Category, and Image Upload.
+   - Persistent storage in SQLite (Peewee ORM).
+   - Real-time stock management: Admin can update 'stock_count' daily.
+
+3. Ordering System (Customer):
+   - Modern, mobile-first UI with category filters (Coffee, Pastry, Sandwiches, etc.).
+   - Shopping cart functionality with real-time total calculation.
+   - Order tracking: Users get a digital ticket with a queue number and live status (Pending/Ready).
+
+4. Loyalty & Promotion Logic:
+   - Coffee Club: 10+1 free. Track 'loyalty_points' per user; every 11th coffee item is 0 NIS.
+   - Combo Deal: Automatically detect 'Coffee' + 'Pastry' in cart and apply a fixed bundle price (e.g., 15 NIS).
+
+5. Admin Dashboard:
+   - View/Manage a live kitchen queue.
+   - Access customer data and loyalty status for CRM insights.
+
+Technical Stack:
+- Backend: FastAPI (Python)
+- Database: SQLite with Peewee ORM
+- Frontend: HTML5, Tailwind CSS, Vanilla JS
+- Auth: Session-based (Database stored)

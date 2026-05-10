@@ -1,5 +1,4 @@
 @echo off
-call conda activate gemini_env
-cd /d "%~dp0"
-gemini
+echo Starting Cafeteria Management System...
+python main.py
 pause

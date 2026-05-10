@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - SmartCafe HUJI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-gray-900 text-white min-h-screen p-10 space-y-12 fixed">
+            <div>
+                <h1 class="text-3xl font-black tracking-tighter">SmartCafe <span class="text-blue-500 italic">HQ</span></h1>
+                <p class="text-gray-500 text-[10px] font-black uppercase tracking-[0.2em] mt-2">Unified Management System</p>
+            </div>
+            
+            <nav class="space-y-3">
+                <button onclick="showTab('queue')" class="flex items-center justify-between w-full p-5 rounded-[1.5rem] hover:bg-white/5 transition-all group active-tab-btn" id="btn-queue">
+                    <div class="flex items-center gap-5">
+                        <div class="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500"><i class="fas fa-fire-alt"></i></div>
+                        <span class="font-black text-sm uppercase tracking-widest">Kitchen Queue</span>
+                    </div>
+                </button>
+                <button onclick="showTab('menu')" class="flex items-center justify-between w-full p-5 rounded-[1.5rem] hover:bg-white/5 transition-all group" id="btn-menu">
+                    <div class="flex items-center gap-5">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500"><i class="fas fa-utensils"></i></div>
+                        <span class="font-black text-sm uppercase tracking-widest">Inventory</span>
+                    </div>
+                </button>
+                <button onclick="showTab('customers')" class="flex items-center justify-between w-full p-5 rounded-[1.5rem] hover:bg-white/5 transition-all group" id="btn-customers">
+                    <div class="flex items-center gap-5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500"><i class="fas fa-users"></i></div>
+                        <span class="font-black text-sm uppercase tracking-widest">Customer Data</span>
+                    </div>
+                </button>
+            </nav>
+
+            <div class="pt-12 border-t border-white/5 space-y-4">
+                <button onclick="dailyReset()" class="w-full bg-orange-600/10 hover:bg-orange-600 text-orange-500 hover:text-white font-black py-5 rounded-[2rem] border border-orange-500/20 transition-all text-xs uppercase tracking-widest">
+                    Daily Stock Reset
+                </button>
+                <button onclick="logout()" class="w-full text-gray-500 hover:text-red-400 text-[10px] font-black uppercase tracking-widest transition-colors">Terminate Session</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="ml-80 flex-1 p-16">
+            <!-- Kitchen Queue -->
+            <section id="tab-queue" class="tab-content space-y-12">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-5xl font-black text-gray-900 tracking-tighter">Kitchen Live</h2>
+                        <p class="text-gray-400 font-bold mt-2 uppercase text-[10px] tracking-widest">Active Orders Processing</p>
+                    </div>
+                    <div class="bg-white px-6 py-3 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
+                        </span>
+                        <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest">Stream Active</span>
+                    </div>
+                </div>
+                <div id="queue-container" class="grid grid-cols-1 xl:grid-cols-2 gap-10"></div>
+            </section>
+
+            <!-- Inventory / Menu Manager -->
+            <section id="tab-menu" class="tab-content hidden space-y-16">
+                <div>
+                    <h2 class="text-5xl font-black text-gray-900 tracking-tighter">Menu Control</h2>
+                    <p class="text-gray-400 font-bold mt-2 uppercase text-[10px] tracking-widest">Manage Catalog & Availability</p>
+                </div>
+                
+                <!-- Add Item Form -->
+                <div class="bg-white p-12 rounded-[3rem] shadow-xl shadow-gray-200/50 border border-gray-100">
+                    <h3 class="text-xl font-black text-gray-900 mb-10 flex items-center gap-4">
+                        <span class="w-2 h-8 bg-blue-600 rounded-full"></span>
+                        Create New Entry
+                    </h3>
+                    <form id="menu-form" onsubmit="addMenuItem(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                        <div class="lg:col-span-2 space-y-8">
+                            <div class="grid grid-cols-2 gap-8">
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Item Name</label>
+                                    <input type="text" name="name" required class="w-full bg-gray-50 border-0 rounded-2xl px-6 py-5 focus:ring-2 focus:ring-blue-500 font-bold text-gray-700">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Price (₪)</label>
+                                    <input type="number" name="price" step="0.1" required class="w-full bg-gray-50 border-0 rounded-2xl px-6 py-5 focus:ring-2 focus:ring-blue-500 font-bold text-gray-700">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-8">
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Category</label>
+                                    <select name="category" class="w-full bg-gray-50 border-0 rounded-2xl px-6 py-5 focus:ring-2 focus:ring-blue-500 font-bold text-gray-700">
+                                        <option value="General">General</option>
+                                        <option value="Coffee">Coffee</option>
+                                        <option value="Pastry">Pastry</option>
+                                        <option value="Sandwiches">Sandwiches</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Stock Threshold</label>
+                                    <input type="number" name="stock" value="50" required class="w-full bg-gray-50 border-0 rounded-2xl px-6 py-5 focus:ring-2 focus:ring-blue-500 font-bold text-gray-700">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Ingredients Breakdown</label>
+                                <textarea name="ingredients" required class="w-full bg-gray-50 border-0 rounded-2xl px-6 py-5 focus:ring-2 focus:ring-blue-500 h-32 font-bold text-gray-700"></textarea>
+                            </div>
+                        </div>
+                        <div class="flex flex-col justify-between">
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Item Visualization</label>
+                                <div class="aspect-square border-2 border-dashed border-gray-100 rounded-[2.5rem] flex flex-col items-center justify-center bg-gray-50 hover:bg-white hover:border-blue-200 transition-all cursor-pointer group shadow-inner" onclick="document.getElementById('file-input').click()">
+                                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-200 group-hover:text-blue-400 mb-4 transition-colors"></i>
+                                    <p class="text-[10px] font-black text-gray-300 group-hover:text-blue-500 uppercase tracking-widest" id="file-label">Upload Asset</p>
+                                    <input type="file" id="file-input" name="image" class="hidden" onchange="updateFileLabel(this)">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-6 rounded-[2rem] shadow-2xl shadow-blue-200 transition-all transform active:scale-95 uppercase tracking-[0.2em] text-xs">
+                                Commit to Database
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="admin-menu-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </section>
+
+            <!-- Customer Data -->
+            <section id="tab-customers" class="tab-content hidden space-y-12">
+                <div>
+                    <h2 class="text-5xl font-black text-gray-900 tracking-tighter">CRM Insights</h2>
+                    <p class="text-gray-400 font-bold mt-2 uppercase text-[10px] tracking-widest">User Analytics & Loyalty Tracking</p>
+                </div>
+                <div class="bg-white rounded-[3rem] shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/50">
+                                <th class="p-8 text-[10px] font-black text-gray-400 uppercase tracking-widest">Username</th>
+                                <th class="p-8 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">Transaction Count</th>
+                                <th class="p-8 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">Coffee Rank</th>
+                                <th class="p-8 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Access Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customer-list" class="divide-y divide-gray-50"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            
+            // UI Button styling
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('bg-white/10', 'text-white'));
+            document.getElementById(`btn-${tab}`).classList.add('bg-white/10', 'text-white');
+
+            if (tab === 'queue') fetchOrders();
+            if (tab === 'menu') fetchMenu();
+            if (tab === 'customers') fetchCustomers();
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        function updateFileLabel(input) {
+            document.getElementById('file-label').innerText = input.files[0].name;
+        }
+
+        async function dailyReset() {
+            if (!confirm('This will synchronize all stock levels to default (50). Proceed?')) return;
+            await fetch('/api/admin/daily-reset', { method: 'POST' });
+            alert('Global Stock Reset Successful');
+            if (!document.getElementById('tab-menu').classList.contains('hidden')) fetchMenu();
+        }
+
+        async function addMenuItem(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            try {
+                const res = await fetch('/api/admin/menu', { method: 'POST', body: formData });
+                if (!res.ok) throw new Error();
+                alert('Database Updated Successfully');
+                e.target.reset();
+                document.getElementById('file-label').innerText = 'Upload Asset';
+                fetchMenu();
+            } catch (err) {
+                alert('Update Failed: Check network or permissions');
+            }
+        }
+
+        async function fetchMenu() {
+            const res = await fetch('/api/menu');
+            const menu = await res.json();
+            const container = document.getElementById('admin-menu-list');
+            container.innerHTML = menu.map(item => `
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-50 flex items-center gap-8 hover:shadow-xl transition-all group">
+                    <img src="${item.image_path}" class="w-24 h-24 rounded-[1.5rem] object-cover shadow-lg group-hover:scale-105 transition-transform">
+                    <div class="flex-1">
+                        <p class="font-black text-gray-900 uppercase text-xs tracking-widest">${item.name}</p>
+                        <p class="text-[10px] font-black text-blue-500 mt-2 uppercase tracking-widest">${item.category} • ${item.stock_count} Available</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function fetchOrders() {
+            const res = await fetch('/api/admin/orders');
+            const orders = await res.json();
+            const container = document.getElementById('queue-container');
+            container.innerHTML = orders.map(order => `
+                <div class="bg-white p-10 rounded-[3rem] shadow-xl shadow-gray-100 border-l-[12px] ${order.status === 'pending' ? 'border-orange-500' : 'border-emerald-500'} transition-all">
+                    <div class="flex justify-between items-start mb-8">
+                        <div>
+                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-2">Queue #${order.id.toString().padStart(2, '0')}</p>
+                            <h4 class="text-3xl font-black text-gray-900 tracking-tighter">${order.customer_name}</h4>
+                        </div>
+                        <span class="text-2xl font-black text-gray-900 tracking-tighter">₪${order.final_price.toFixed(1)}</span>
+                    </div>
+                    <div class="space-y-3 mb-10">
+                        ${JSON.parse(order.items_list).map(i => `
+                            <div class="flex justify-between items-center text-xs font-black text-gray-500 bg-gray-50/80 px-5 py-3 rounded-2xl border border-gray-100/50">
+                                <span class="uppercase tracking-widest">${i.name}</span>
+                                <span class="bg-white px-3 py-1 rounded-xl shadow-sm border border-gray-100 text-gray-900 italic">x${i.qty}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button onclick="updateStatus(${order.id}, '${order.status === 'pending' ? 'ready' : 'completed'}')" 
+                            class="w-full ${order.status === 'pending' ? 'bg-gray-900 text-white' : 'bg-emerald-50 text-emerald-600'} font-black py-5 rounded-[2rem] transition-all transform active:scale-95 uppercase tracking-widest text-xs">
+                        ${order.status === 'pending' ? 'Authorize Pick-up' : 'Archive Transaction'}
+                    </button>
+                </div>
+            `).join('') || '<div class="col-span-full py-40 text-center text-gray-200 font-black uppercase tracking-[0.5em] text-xs">No active sequences in queue</div>';
+        }
+
+        async function fetchCustomers() {
+            const res = await fetch('/api/admin/customers');
+            const users = await res.json();
+            const container = document.getElementById('customer-list');
+            container.innerHTML = users.map(u => `
+                <tr class="hover:bg-gray-50/50 transition-colors">
+                    <td class="p-8 font-black text-gray-900 uppercase text-xs tracking-widest">${u.username}</td>
+                    <td class="p-8 text-center font-black text-gray-400 tracking-tighter">${u.total_orders}</td>
+                    <td class="p-8 text-center">
+                        <span class="bg-blue-50 text-blue-600 px-4 py-2 rounded-2xl font-black text-[10px] tracking-widest uppercase border border-blue-100">${u.loyalty_points}/10 CP</span>
+                    </td>
+                    <td class="p-8 text-right">
+                        ${u.is_admin ? '<span class="text-[9px] font-black bg-gray-900 text-white px-3 py-1 rounded-lg uppercase tracking-widest">Administrator</span>' : '<span class="text-[9px] font-black text-gray-300 uppercase tracking-widest">Base User</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateStatus(id, status) {
+            const formData = new FormData();
+            formData.append('status', status);
+            await fetch(`/api/admin/order/${id}/status`, { method: 'PUT', body: formData });
+            fetchOrders();
+        }
+
+        setInterval(() => {
+            if (!document.getElementById('tab-queue').classList.contains('hidden')) fetchOrders();
+        }, 5000);
+
+        showTab('queue');
+    </script>
+</body>
+</html>
