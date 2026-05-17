@@ -16,7 +16,8 @@ app = FastAPI()
 # Configuration
 UPLOAD_DIR = "uploads"
 STATIC_DIR = "static"
-SESSION_COOKIE = "session_token"
+ADMIN_COOKIE = "admin_session"
+CUSTOMER_COOKIE = "customer_session"
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(STATIC_DIR, exist_ok=True)
@@ -36,7 +37,8 @@ def verify_password(password: str, hashed_password: str):
     return hashlib.sha256((password + salt).encode()).hexdigest() == h
 
 async def get_current_user(request: Request):
-    token = request.cookies.get(SESSION_COOKIE)
+    # Check both cookies for session isolation
+    token = request.cookies.get(ADMIN_COOKIE) or request.cookies.get(CUSTOMER_COOKIE)
     if not token:
         return None
     try:
@@ -80,8 +82,12 @@ async def login_page():
 async def admin_home(request: Request):
     user = request.state.user
     if not user or not user.is_admin:
-        return RedirectResponse(url="/login")
-    return FileResponse("static/admin.html")
+        return RedirectResponse(url="/admin/login")
+    return FileResponse("static/admin_dashboard.html")
+
+@app.get("/admin/login", response_class=HTMLResponse)
+async def admin_login_page():
+    return FileResponse("static/admin_login.html")
 
 # --- API: Auth ---
 
@@ -113,17 +119,22 @@ async def login(response: Response, username: str = Form(...), password: str = F
             user=user,
             expires_at=datetime.datetime.now() + datetime.timedelta(days=7)
         )
-        response.set_cookie(key=SESSION_COOKIE, value=token, httponly=True)
+        
+        # Determine cookie name based on user role for isolation
+        cookie_name = ADMIN_COOKIE if user.is_admin else CUSTOMER_COOKIE
+        response.set_cookie(key=cookie_name, value=token, httponly=True)
         return {"status": "success", "is_admin": user.is_admin}
     except User.DoesNotExist:
         raise HTTPException(status_code=400, detail="User not found")
 
 @app.post("/api/auth/logout")
 async def logout(response: Response, request: Request):
-    token = request.cookies.get(SESSION_COOKIE)
-    if token:
-        Session.delete().where(Session.session_token == token).execute()
-    response.delete_cookie(SESSION_COOKIE)
+    # Try to clear both potential cookies
+    for cookie_name in [ADMIN_COOKIE, CUSTOMER_COOKIE]:
+        token = request.cookies.get(cookie_name)
+        if token:
+            Session.delete().where(Session.session_token == token).execute()
+        response.delete_cookie(cookie_name)
     return {"status": "success"}
 
 @app.get("/api/auth/me")
@@ -180,6 +191,30 @@ async def daily_reset(request: Request):
         raise HTTPException(status_code=403)
     MenuItem.update(stock_count=50, is_available=True).execute()
     return {"status": "success"}
+
+@app.post("/admin/product/edit/{product_id}")
+async def update_product(
+    product_id: int,
+    new_stock: int = Form(...),
+    new_image_url: str = Form(...),
+    form_product_id: int = Form(..., alias="product_id"),
+    request: Request = None
+):
+    if not request.state.user or not request.state.user.is_admin:
+        raise HTTPException(status_code=403)
+    
+    if new_stock < 0:
+        raise HTTPException(status_code=400, detail="Stock cannot be negative")
+    
+    try:
+        # We use product_id from the URL as it's the primary identifier for the resource
+        item = MenuItem.get_by_id(product_id)
+        item.stock_count = new_stock
+        item.image_path = new_image_url
+        item.save()
+        return {"status": "success"}
+    except MenuItem.DoesNotExist:
+        raise HTTPException(status_code=404, detail="Product not found")
 
 # --- API: Order Management ---
 
@@ -266,7 +301,8 @@ async def get_order_status(order_id: int, request: Request):
 async def get_all_orders(request: Request):
     if not request.state.user or not request.state.user.is_admin:
         raise HTTPException(status_code=403)
-    orders = Order.select().where(Order.status << ['pending', 'ready']).order_by(Order.timestamp.desc()).dicts()
+    # Return orders in chronological order (ASC) as per kitchen queue requirements
+    orders = Order.select().where(Order.status << ['pending', 'ready']).order_by(Order.timestamp.asc()).dicts()
     return list(orders)
 
 @app.get("/api/admin/customers")
